@@ -15,7 +15,7 @@ const TABS: Record<string, { label: string; icon: FeatherName }> = {
   perfil: { label: 'Perfil', icon: 'user' },
 };
 
-export function TabBar({ state, navigation }: BottomTabBarProps) {
+export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { colors, radius, space } = useTheme();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -59,8 +59,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={tab.label}
                 onPress={() => {
-                  const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                  if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+                  const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                  if (!focused && !event.defaultPrevented) navigateToTab(route.key);
                 }}
                 style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 2 }}
               >
