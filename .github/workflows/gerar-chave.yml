@@ -1,0 +1,58 @@
+name: Gerar chave de assinatura (uma vez)
+
+# Cria a chave DENTRO do GitHub Actions e grava direto nos Secrets (criptografados).
+# Nada de chave ou senha aparece em logs, artifacts abertos ou no repositório.
+# Requer o secret GH_SECRETS_TOKEN (token com permissão "Secrets: Read and write").
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: gerar-chave
+
+jobs:
+  chave:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+      EXISTENTE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - name: Conferir pré-requisitos
+        run: |
+          if [ -n "$EXISTENTE" ]; then
+            echo "::error::Já existe uma chave. Substituí-la impediria atualizar o app instalado."; exit 1
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Crie antes o secret GH_SECRETS_TOKEN (veja o README)."; exit 1
+          fi
+          gh secret list --repo "$GITHUB_REPOSITORY" >/dev/null
+
+      - name: Criar chave e salvar nos Secrets
+        run: |
+          umask 077
+          cd "$RUNNER_TEMP"
+          export KS_PASS="$(openssl rand -hex 24)"
+          echo "::add-mask::$KS_PASS"
+          keytool -genkeypair -storetype PKCS12 -keystore release.keystore -alias aprovamais \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Aprova Mais" \
+            -storepass:env KS_PASS -keypass:env KS_PASS
+          if [ -n "$BACKUP_PASSWORD" ]; then
+            printf '%s' "$KS_PASS" > senha-da-chave.txt
+            tar -cf - release.keystore senha-da-chave.txt |
+              gpg --batch --symmetric --cipher-algo AES256 --pinentry-mode loopback \
+                  --passphrase-fd 3 -o backup-chave.tar.gpg 3<<<"$BACKUP_PASSWORD"
+          fi
+          printf '%s' "$KS_PASS" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$GITHUB_REPOSITORY"
+          printf '%s' aprovamais | gh secret set ANDROID_KEY_ALIAS --repo "$GITHUB_REPOSITORY"
+          base64 -w0 release.keystore | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$GITHUB_REPOSITORY"
+          rm -f release.keystore senha-da-chave.txt
+
+      - uses: actions/upload-artifact@v6
+        if: env.BACKUP_PASSWORD != ''
+        with:
+          name: backup-chave-criptografado
+          path: ${{ runner.temp }}/backup-chave.tar.gpg
+          retention-days: 3

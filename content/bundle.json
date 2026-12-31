@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "subjects": [
+    {
+      "id": "portugues",
+      "name": "Língua Portuguesa"
+    },
+    {
+      "id": "etica",
+      "name": "Ética no Serviço Público"
+    },
+    {
+      "id": "constitucional",
+      "name": "Noções de Direito Constitucional"
+    },
+    {
+      "id": "administrativo",
+      "name": "Noções de Direito Administrativo"
+    },
+    {
+      "id": "informatica",
+      "name": "Noções de Informática"
+    },
+    {
+      "id": "raciocinio-logico",
+      "name": "Raciocínio Lógico-Matemático"
+    },
+    {
+      "id": "previdenciario",
+      "name": "Seguridade Social (Conhecimentos Específicos)"
+    }
+  ],
+  "contests": [
+    {
+      "id": "inss-2022-tecnico",
+      "name": "INSS 2022 — Técnico do Seguro Social",
+      "agency": "INSS",
+      "role": "Técnico do Seguro Social",
+      "education": "medio",
+      "board": "Cebraspe",
+      "year": 2022,
+      "subjectIds": [
+        "portugues",
+        "etica",
+        "constitucional",
+        "administrativo",
+        "informatica",
+        "raciocinio-logico",
+        "previdenciario"
+      ],
+      "scoring": {
+        "correct": 1,
+        "wrong": -1,
+        "blank": 0
+      },
+      "totalQuestions": 120,
+      "durationMinutes": 210,
+      "distribution": [
+        {
+          "subjectId": "portugues",
+          "block": "basicos",
+          "count": 14
+        },
+        {
+          "subjectId": "etica",
+          "block": "basicos",
+          "count": 6
+        },
+        {
+          "subjectId": "constitucional",
+          "block": "basicos",
+          "count": 6
+        },
+        {
+          "subjectId": "administrativo",
+          "block": "basicos",
+          "count": 14
+        },
+        {
+          "subjectId": "informatica",
+          "block": "basicos",
+          "count": 5
+        },
+        {
+          "subjectId": "raciocinio-logico",
+          "block": "basicos",
+          "count": 5
+        },
+        {
+          "subjectId": "previdenciario",
+          "block": "especificos",
+          "count": 70
+        }
+      ],
+      "featured": true
+    }
+  ],
+  "questions": []
+}
